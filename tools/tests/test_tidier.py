@@ -217,6 +217,7 @@ class TestScanner(unittest.TestCase):
                 GIT_AUTHOR_NAME="Test", GIT_AUTHOR_EMAIL="test@example.org",
                 GIT_COMMITTER_NAME="Test", GIT_COMMITTER_EMAIL="test@example.org",
                 GIT_AUTHOR_DATE=f"{old_ts} +0000", GIT_COMMITTER_DATE=f"{old_ts} +0000",
+                GIT_CONFIG_COUNT="1", GIT_CONFIG_KEY_0="core.autocrlf", GIT_CONFIG_VALUE_0="false",
             )
 
             # 1) Unborn repository
@@ -278,8 +279,8 @@ class TestScanner(unittest.TestCase):
                 "signed-header commit\n"
             )
             signed_sha = subprocess.check_output(
-                ["git", "hash-object", "-t", "commit", "-w", "--stdin"], cwd=repo, input=raw_commit, text=True
-            ).strip()
+                ["git", "hash-object", "-t", "commit", "-w", "--stdin"], cwd=repo, input=raw_commit.encode("utf-8")
+            ).decode("utf-8").strip()
             wt_det = root / "app-detached"
             subprocess.run(["git", "worktree", "add", "-q", "--detach", str(wt_det), signed_sha], cwd=repo, check=True, env=env)
             subprocess.run(
@@ -308,13 +309,16 @@ class TestScanner(unittest.TestCase):
             (sub_dir / "lib.txt").write_text("sub3\n", encoding="utf-8")
 
             marker = root / "pwn-marker.txt"
+            marker_posix = str(marker).replace("\\", "/")
             gpg_script = root / "fake-gpg.py"
             gpg_script.write_text(f"import pathlib; pathlib.Path({str(marker)!r}).write_text('gpg')\n", encoding="utf-8")
-            subprocess.run(["git", "config", "filter.evil.clean", f"sh -c 'echo parent > \"{marker}\"; cat'"], cwd=repo, check=True, env=env)
+            py_posix = sys.executable.replace("\\", "/")
+            gpg_posix = str(gpg_script).replace("\\", "/")
+            subprocess.run(["git", "config", "filter.evil.clean", f"sh -c 'echo parent > \"{marker_posix}\"; cat'"], cwd=repo, check=True, env=env)
             subprocess.run(["git", "config", "filter.evil.required", "true"], cwd=repo, check=True, env=env)
             subprocess.run(["git", "config", "log.showSignature", "true"], cwd=repo, check=True, env=env)
-            subprocess.run(["git", "config", "gpg.program", f"{sys.executable} {gpg_script}"], cwd=repo, check=True, env=env)
-            subprocess.run(["git", "config", "filter.subevil.clean", f"sh -c 'echo sub > \"{marker}\"; cat'"], cwd=sub_dir, check=True, env=env)
+            subprocess.run(["git", "config", "gpg.program", f'"{py_posix}" "{gpg_posix}"'], cwd=repo, check=True, env=env)
+            subprocess.run(["git", "config", "filter.subevil.clean", f"sh -c 'echo sub > \"{marker_posix}\"; cat'"], cwd=sub_dir, check=True, env=env)
             subprocess.run(["git", "config", "filter.subevil.required", "true"], cwd=sub_dir, check=True, env=env)
 
             # In detached worktree's submodule (app-detached/libs/sub): make a detached local-only commit
