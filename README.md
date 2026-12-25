@@ -6,7 +6,7 @@ A shareable [Orca](https://github.com/stablyai/orca) bot package for **Tidier**,
 
 Once a day (or on demand), **Tidier** scans your local Git repositories, linked worktrees, branches, stashes, and GitHub pull requests without fetching or running untrusted Git filters — skipping active work (`<=3h` or working agents) and unchanged standing decisions — and produces a strictly validated, dated decision queue (`memory/decisions/YYYY-MM-DD.md`). When you say **"Go"**, it re-verifies each item live and walks you through merging, syncing, committing, or safely archiving one decision at a time.
 
-> **Orca Share Link:** *(Pending — link will be added here once published via Orca Settings → Share.)*
+> **Orca Share Link:** https://share.orca.dev/bots/share/a2628da4289c42a291bd8e25892551d8
 
 ## What is included
 
@@ -61,7 +61,11 @@ Every skill in `skills/*/SKILL.md` is self-contained and works immediately via a
 
 ### Option 1: Install via Orca Share Link
 
-Once the Orca Cloud share link is published above, open Orca → **+** → **New bot** → **From a link…** and paste the share link.
+Open Orca → **+** → **New bot** → **From a link…** and paste:
+
+```text
+https://share.orca.dev/bots/share/a2628da4289c42a291bd8e25892551d8
+```
 
 ### Option 2: Import from a local clone
 
